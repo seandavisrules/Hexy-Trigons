@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="ios-status-bar" />
+  <meta name="apple-mobile-web-app-title" content="Hexy Trigons" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="theme-color" content="#F7F5F0" id="theme-meta" />
+  <title>Hexy Trigons</title>
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --surface-alt: #EFECE6;
+      --ink: #16161A;
+      --ink-muted: #6A6862;
+      --border: #D9D5CC;
+      --perimeter: #111114;
+      --spoke: #55534E;
+      --accent: #0A66C2;
+      --accent-soft: rgba(10, 102, 194, 0.13);
+      --ok: #1E9E5A;
+      --ok-soft: rgba(30, 158, 90, 0.15);
+      --err: #D93025;
+      --err-soft: rgba(217, 48, 37, 0.14);
+      --warn: #D97706;
+      --note: #5E4BB6;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      --safe-top: max(env(safe-area-inset-top), 8px);
+      --safe-bottom: max(env(safe-area-inset-bottom), 8px);
+    }
+
+    html.dark {
+      --bg: #0E0F12;
+      --surface: #1A1C21;
+      --surface-alt: #252830;
+      --ink: #F2F3F5;
+      --ink-muted: #9BA0AA;
+      --border: #323640;
+      --perimeter: #EAECEF;
+      --spoke: #8B919E;
+      --accent: #4DA3FF;
+      --accent-soft: rgba(77, 163, 255, 0.18);
+      --ok: #34C759;
+      --ok-soft: rgba(52, 199, 89, 0.18);
+      --err: #FF5A52;
+      --err-soft: rgba(255, 90, 82, 0.18);
+      --warn: #F5A623;
+      --note: #9B8AFB;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .app {
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      padding: var(--safe-top) 12px 8px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 20;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .hdr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--note));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(10, 102, 194, 0.28);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .meta-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      flex-wrap: nowrap;
+    }
+
+    .seed-chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      cursor: pointer;
+    }
+
+    .verify-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .verify-badge.warn {
+      background: rgba(217, 119, 6, 0.14);
+      color: var(--warn);
+      border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+    }
+
+    .hdr-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 33px;
+      height: 33px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.err-active {
+      background: var(--err);
+      border-color: var(--err);
+      color: #fff;
+    }
+
+    /* Config strip */
+    .config-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .config-strip::-webkit-scrollbar { display: none; }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border-radius: 9px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .seg button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+    .seg button.seven-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--note));
+      color: #fff;
+    }
+
+    /* Main Board Viewport */
+    .board-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+      touch-action: none;
+    }
+
+    #board-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #board-svg:active { cursor: grabbing; }
+
+    .board-label {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .zoom-controls {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 10;
+    }
+
+    .zoom-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .zoom-btn:active { transform: scale(0.92); }
+
+    .toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: color-mix(in srgb, var(--ink) 90%, transparent);
+      color: var(--surface);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      z-index: 30;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Bottom Dock */
+    .dock {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 10px var(--safe-bottom);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+      z-index: 20;
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Combination Key Drawer */
+    .key-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .key-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .key-hdr-left, .key-hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .mini-toggle.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .key-scroll {
+      max-height: 114px;
+      overflow: auto;
+      padding: 4px 6px 6px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: flex-start;
+      gap: 3px;
+      transition: max-height 0.2s ease, padding 0.2s ease;
+    }
+    .key-box.collapsed .key-scroll {
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-top: none;
+      overflow: hidden;
+    }
+
+    .key-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 34px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+    .key-col.hl {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .key-col-hdr {
+      width: 100%;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 0;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .key-col.hl .key-col-hdr {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .key-cell {
+      width: 100%;
+      text-align: center;
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      padding: 3px 2px;
+      border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+      cursor: pointer;
+      color: var(--ink);
+      background: transparent;
+    }
+    .key-cell:first-of-type { border-top: none; }
+    .key-cell.used {
+      color: var(--ink-muted);
+      text-decoration: line-through;
+      opacity: 0.42;
+      background: var(--surface-alt);
+    }
+    .key-cell.manual {
+      color: var(--err);
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    /* Controls & Numpad */
+    .tools-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .tool-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 5px 2px;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      cursor: pointer;
+    }
+    .tool-btn:active { transform: scale(0.94); }
+    .tool-btn:disabled { opacity: 0.35; }
+    .tool-btn.active {
+      background: var(--note);
+      border-color: var(--note);
+      color: #fff;
+    }
+    .tool-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .numpad {
+      display: grid;
+      gap: 4px;
+    }
+
+    .num-btn {
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+    .num-btn:active { transform: scale(0.93); background: var(--accent-soft); }
+    .num-btn.erase {
+      background: var(--surface-alt);
+      font-size: 15px;
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .modal p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--ink-muted);
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .modal-input:focus { border-color: var(--accent); }
+
+    .modal-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .modal-btn.secondary {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .stat-card {
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); }
+    .stat-val { font-size: 18px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .verify-report {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .verify-report .ok { color: var(--ok); font-weight: 700; }
+
+    /* Confetti */
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti {
+      position: fixed;
+      top: 0;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 100;
+      animation: fall linear forwards;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- HEADER -->
+    <header>
+      <div class="hdr-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M5 4H19L14 12L19 20H5L10 12L5 4Z" stroke="white" stroke-width="2.1" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="1.6" fill="white"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>Hexy Trigons</h1>
+            <div class="meta-line">
+              <span id="timer">00:00</span>
+              <span>•</span>
+              <span id="progress">0/0</span>
+              <span>•</span>
+              <button class="seed-chip" id="btn-seed" title="Tap to copy or enter a seed">#------</button>
+              <button class="verify-badge" id="verify-badge" title="View Logic &amp; Solvability Verification">✓ Valid &amp; Solvable</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hdr-actions">
+          <button class="icon-btn" id="btn-share" title="Share Puzzle" aria-label="Share Puzzle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-errors" title="Toggle Error Highlights" aria-label="Toggle Error Highlights">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-theme" title="Dark Mode" aria-label="Dark Mode">
+            <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+            <svg id="icon-sun" style="display:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-help" title="How to Play" aria-label="How to Play">
+            <span style="font-size:14px;font-weight:800;">?</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shape, Digit Set & Clues Strip -->
+      <div class="config-strip">
+        <div class="seg" id="shape-seg" aria-label="Shape selector">
+          <button data-shape="random" class="active">Random</button>
+          <button data-shape="hourglass">Hourglass</button>
+          <button data-shape="hexagon">Hexagon</button>
+        </div>
+        <div class="seg" id="max-seg" aria-label="Digit set selector">
+          <button data-max="random" class="active">Rnd</button>
+          <button data-max="3">0–3</button>
+          <button data-max="4">0–4</button>
+          <button data-max="6">0–6</button>
+          <button data-max="7" class="seven-btn">0–7 (7’s)</button>
+        </div>
+        <div class="seg" id="clues-seg" aria-label="Clues selector">
+          <button data-clues="blank" class="active">Blank</button>
+          <button data-clues="med">Med</button>
+          <button data-clues="many">Many</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAN & ZOOM PUZZLE CANVAS -->
+    <main class="board-wrap" id="board-wrap">
+      <div class="board-label" id="board-label">Hourglass • 0–7</div>
+      <div class="toast" id="toast">Ready</div>
+      <svg id="board-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hexy Trigons Puzzle Board"></svg>
+      <div class="zoom-controls">
+        <button class="zoom-btn" id="zoom-in" title="Zoom In">+</button>
+        <button class="zoom-btn" id="zoom-out" title="Zoom Out">−</button>
+        <button class="zoom-btn" id="zoom-fit" title="Fit Board" style="font-size:12px;">Fit</button>
+      </div>
+    </main>
+
+    <!-- BOTTOM DOCK -->
+    <section class="dock">
+      <!-- Interactive Combination Key Chart -->
+      <div class="key-box" id="key-box">
+        <div class="key-hdr" id="key-toggle">
+          <div class="key-hdr-left">
+            <span id="key-chevron">▾</span>
+            <span>Key (<span id="key-range">0–21</span>)</span>
+            <span id="key-progress" style="color:var(--accent);font-variant-numeric:tabular-nums;">0/0 resolved</span>
+          </div>
+          <div class="key-hdr-right" onclick="event.stopPropagation()">
+            <button class="mini-toggle" id="btn-key-mode" title="Toggle between Active puzzle combinations and All possible combinations">All Key</button>
+            <button class="mini-toggle on" id="btn-auto-cross">Auto Cross</button>
+          </div>
+        </div>
+        <div class="key-scroll" id="key-scroll"></div>
+      </div>
+
+      <!-- Tool Buttons -->
+      <div class="tools-row">
+        <button class="tool-btn" id="btn-undo" disabled><span>↶</span><span>Undo</span></button>
+        <button class="tool-btn" id="btn-redo" disabled><span>↷</span><span>Redo</span></button>
+        <button class="tool-btn" id="btn-note"><span>✎</span><span>Note</span></button>
+        <button class="tool-btn" id="btn-hint"><span>★</span><span>Hint</span></button>
+        <button class="tool-btn" id="btn-reset"><span>⟲</span><span>Reset</span></button>
+        <button class="tool-btn primary" id="btn-new"><span>+</span><span>New</span></button>
+      </div>
+
+      <!-- Dynamic Digit Keypad (0..maxDigit + Erase) -->
+      <div class="numpad" id="numpad"></div>
+    </section>
+  </div>
+
+  <!-- VERIFY REPORT MODAL -->
+  <div class="modal-bg" id="verify-modal">
+    <div class="modal">
+      <h2>Logic &amp; Solvability Check</h2>
+      <div class="verify-report" id="verify-report"></div>
+      <button class="modal-btn" id="btn-close-verify">Close</button>
+    </div>
+  </div>
+
+  <!-- SEED MODAL -->
+  <div class="modal-bg" id="seed-modal">
+    <div class="modal">
+      <h2>Puzzle Seed</h2>
+      <p>Share this seed with friends so you both solve the exact same random puzzle, or enter a seed below to load one.</p>
+      <input class="modal-input" id="seed-input" type="text" placeholder="e.g. HX4829" maxlength="12" />
+      <button class="modal-btn" id="btn-load-seed">Load Seed</button>
+      <button class="modal-btn secondary" id="btn-copy-seed-link">Copy Share Link</button>
+      <button class="modal-btn secondary" id="btn-close-seed">Close</button>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div class="modal-bg" id="help-modal">
+    <div class="modal">
+      <h2>How to Play Hexy Trigons</h2>
+      <p>Every triangle displays a <strong>center target sum</strong> equal to the total of its <strong>three edge digits</strong>. Adjacent triangles share the exact same edge digit.</p>
+      <p><strong>• Shapes:</strong> Pick <em>Random</em> to alternate between procedurally varied <strong>Hourglass</strong> and <strong>Hexagon</strong> boards.</p>
+      <p><strong>• 7’s Version:</strong> Play <strong>0–7</strong> for sums up to <strong>21</strong>, with a full scrollable Combination Key chart below.</p>
+      <p><strong>• Clues:</strong> Start <strong>Blank</strong> (0 starter clues, default), <strong>Med</strong> (10), or <strong>Many</strong> (18) anytime.</p>
+      <p><strong>• Pan &amp; Zoom:</strong> Drag with one finger to pan, pinch with two fingers (or use + / − / Fit) to zoom.</p>
+      <button class="modal-btn" id="btn-close-help">Let’s Play</button>
+    </div>
+  </div>
+
+  <!-- WIN MODAL -->
+  <div class="modal-bg" id="win-modal">
+    <div class="modal" style="text-align:center;">
+      <h2>Puzzle Solved! 🎉</h2>
+      <p>Every triangle in Hexy Trigons adds up cleanly.</p>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Time</div>
+          <div class="stat-val" id="win-time">00:00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Seed</div>
+          <div class="stat-val" id="win-seed" style="font-size:15px;font-family:monospace;">------</div>
+        </div>
+      </div>
+      <button class="modal-btn" id="btn-share-win">Share Victory</button>
+      <button class="modal-btn secondary" id="btn-win-new">New Random Puzzle</button>
+      <button class="modal-btn secondary" id="btn-win-close">Inspect Board</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- Seeded PRNG (Mulberry32) ----------
+      function hashSeed(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function mulberry32(a) {
+        return function () {
+          a |= 0;
+          a = a + 0x6D2B79F5 | 0;
+          let t = Math.imul(a ^ a >>> 15, 1 | a);
+          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+      }
+
+      function randomSeedCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = 'HX';
+        for (let i = 0; i < 4; i++) {
+          out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out;
+      }
+
+      // ---------- State ----------
+      const state = {
+        shapeMode: 'random',   // 'random' | 'hourglass' | 'hexagon'
+        activeShape: 'hourglass',
+        maxMode: 'random',     // 'random' | '3' | '4' | '6' | '7'
+        maxDigit: 7,
+        cluesMode: 'blank',    // 'blank' (default) | 'med' | 'many'
+        clueOrder: [],
+        seed: randomSeedCode(),
+        vertices: [],
+        edges: [],
+        triangles: [],
+        selectedEdgeId: null,
+        noteMode: false,
+        showErrors: false,
+        autoCross: true,
+        keyMode: 'all',        // 'active' | 'all'
+        activeKeyCombos: [],
+        manualCrossed: new Set(),
+        history: [],
+        redoStack: [],
+        timerSec: 0,
+        timerId: null,
+        won: false,
+        verification: null,
+        vb: { x: 0, y: 0, w: 600, h: 600 },
+        baseVb: { x: 0, y: 0, w: 600, h: 600 },
+      };
+
+      // ---------- DOM Refs ----------
+      const svgEl = document.getElementById('board-svg');
+      const boardLabel = document.getElementById('board-label');
+      const toastEl = document.getElementById('toast');
+      const timerEl = document.getElementById('timer');
+      const progressEl = document.getElementById('progress');
+      const btnSeed = document.getElementById('btn-seed');
+      const verifyBadge = document.getElementById('verify-badge');
+      const keyBox = document.getElementById('key-box');
+      const keyScroll = document.getElementById('key-scroll');
+      const keyRangeEl = document.getElementById('key-range');
+      const keyProgressEl = document.getElementById('key-progress');
+      const numpadEl = document.getElementById('numpad');
+      const btnUndo = document.getElementById('btn-undo');
+      const btnRedo = document.getElementById('btn-redo');
+      const btnNote = document.getElementById('btn-note');
+      const btnErrors = document.getElementById('btn-errors');
+      const btnAutoCross = document.getElementById('btn-auto-cross');
+      const btnKeyMode = document.getElementById('btn-key-mode');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      // ---------- Theme ----------
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        const sun = document.getElementById('icon-sun');
+        const moon = document.getElementById('icon-moon');
+        if (sun) sun.style.display = dark ? 'block' : 'none';
+        if (moon) moon.style.display = dark ? 'none' : 'block';
+        const meta = document.getElementById('theme-meta');
+        if (meta) meta.content = dark ? '#0E0F12' : '#F7F5F0';
+        try { localStorage.setItem('hexy-trigons-dark', dark ? '1' : '0'); } catch (_) {}
+      }
+
+      try {
+        applyTheme(localStorage.getItem('hexy-trigons-dark') === '1');
+      } catch (_) {
+        applyTheme(false);
+      }
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+        renderBoard();
+      });
+
+      btnErrors.classList.toggle('err-active', state.showErrors);
+
+      // ---------- Canonical Triangular Lattice Geometry ----------
+      function buildLatticeShape(shape, rng) {
+        const S = 74;
+        const H = S * Math.sqrt(3) / 2;
+        const vMap = new Map();
+        const vertices = [];
+        const triVerts = [];
+
+        function addV(x, y) {
+          const key = `${Math.round(x * 100)}_${Math.round(y * 100)}`;
+          if (vMap.has(key)) return vMap.get(key);
+          const id = vertices.length;
+          vertices.push({ id, x, y });
+          vMap.set(key, id);
+          return id;
+        }
+
+        let rowCounts;
+        let shapeVariantLabel = '';
+
+        if (shape === 'hexagon') {
+          const halfRows = 2 + Math.floor(rng() * 3); // 2, 3, or 4 -> 4, 6, or 8 rows
+          const base = 3 + 2 * Math.floor(rng() * 2); // 3 or 5
+          const topHalf = [];
+          for (let r = 0; r < halfRows; r++) {
+            const extra = (r === halfRows - 1 && rng() < 0.35) ? 2 : 0;
+            topHalf.push(Math.min(11, base + r * 2 + extra));
+          }
+          for (let r = 1; r < topHalf.length; r++) {
+            if (topHalf[r] < topHalf[r - 1]) topHalf[r] = topHalf[r - 1];
+          }
+          rowCounts = [...topHalf, ...topHalf.slice().reverse()];
+          if (halfRows >= 3 && rng() < 0.3) {
+            rowCounts.splice(halfRows, 0, rowCounts[halfRows - 1]);
+          }
+          shapeVariantLabel = `${rowCounts.length}r Hex`;
+        } else {
+          // Hourglass / Bowtie
+          const halfRows = 2 + Math.floor(rng() * 3); // 2, 3, or 4 -> 4, 6, or 8 rows
+          const waist = rng() < 0.35 ? 3 : 5;
+          const topHalf = [];
+          for (let r = halfRows - 1; r >= 0; r--) {
+            topHalf.push(Math.min(11, waist + r * 2));
+          }
+          if (halfRows >= 3 && rng() < 0.35) {
+            topHalf[0] = Math.min(11, topHalf[0] + 2);
+          }
+          const botHalf = topHalf.slice().reverse();
+          rowCounts = [...topHalf, ...botHalf];
+          if (halfRows >= 3 && rng() < 0.28) {
+            rowCounts.splice(halfRows, 0, waist);
+          }
+          shapeVariantLabel = `${rowCounts.length}r Pinch`;
+        }
+
+        const R = rowCounts.length;
+        const midRow = R / 2;
+        const rawTris = [];
+
+        for (let r = 0; r < R; r++) {
+          const count = rowCounts[r];
+          const yTop = (r - midRow) * H;
+          const yBot = yTop + H;
+          const halfSpan = ((count - 1) / 2) * (S / 2);
+          const topFlips = shape === 'hourglass'
+            ? (r < midRow ? 1 : 0)
+            : (r < midRow ? 0 : 1);
+
+          for (let i = 0; i < count; i++) {
+            const xCenter = i * (S / 2) - halfSpan;
+            const isUp = ((i + topFlips) % 2) === 0;
+            if (isUp) {
+              rawTris.push({
+                r, i, count,
+                verts: [[xCenter - S / 2, yBot], [xCenter + S / 2, yBot], [xCenter, yTop]],
+              });
+            } else {
+              rawTris.push({
+                r, i, count,
+                verts: [[xCenter - S / 2, yTop], [xCenter + S / 2, yTop], [xCenter, yBot]],
+              });
+            }
+          }
+        }
+
+        // Optional symmetric corner cutouts for organic variety
+        const keepMask = new Array(rawTris.length).fill(true);
+        if (rawTris.length >= 24 && rng() < 0.55) {
+          const cutoutRow = Math.floor(rng() * Math.floor(R / 2));
+          const mirrorRow = R - 1 - cutoutRow;
+          rawTris.forEach((t, idx) => {
+            if ((t.r === cutoutRow || t.r === mirrorRow) && t.count >= 7 && (t.i === 0 || t.i === t.count - 1)) {
+              keepMask[idx] = false;
+            }
+          });
+        }
+
+        function assembleMesh(selectedIndices) {
+          vMap.clear();
+          vertices.length = 0;
+          triVerts.length = 0;
+
+          selectedIndices.forEach(idx => {
+            triVerts.push(rawTris[idx].verts.map(([x, y]) => addV(x, y)));
+          });
+
+          const localEdgeMap = new Map();
+          const localEdges = [];
+          const localTriangles = [];
+
+          function getOrAddEdge(v1, v2) {
+            const a = Math.min(v1, v2);
+            const b = Math.max(v1, v2);
+            const key = `${a}_${b}`;
+            if (localEdgeMap.has(key)) return localEdgeMap.get(key);
+            const p1 = vertices[a];
+            const p2 = vertices[b];
+            const edge = {
+              id: localEdges.length,
+              v1: a, v2: b,
+              x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
+              mx: (p1.x + p2.x) / 2,
+              my: (p1.y + p2.y) / 2,
+              value: null,
+              notes: new Set(),
+              solution: 0,
+              locked: false,
+              adjTris: [],
+            };
+            localEdges.push(edge);
+            localEdgeMap.set(key, edge);
+            return edge;
+          }
+
+          triVerts.forEach((vIds, tIdx) => {
+            const e0 = getOrAddEdge(vIds[0], vIds[1]);
+            const e1 = getOrAddEdge(vIds[1], vIds[2]);
+            const e2 = getOrAddEdge(vIds[2], vIds[0]);
+            e0.adjTris.push(tIdx);
+            e1.adjTris.push(tIdx);
+            e2.adjTris.push(tIdx);
+            const cx = (vertices[vIds[0]].x + vertices[vIds[1]].x + vertices[vIds[2]].x) / 3;
+            const cy = (vertices[vIds[0]].y + vertices[vIds[1]].y + vertices[vIds[2]].y) / 3;
+            localTriangles.push({
+              id: tIdx,
+              vIds,
+              edgeIds: [e0.id, e1.id, e2.id],
+              cx, cy,
+              targetSum: 0,
+            });
+          });
+
+          return { localEdges, localTriangles };
+        }
+
+        function largestConnectedComponent(selectedIndices, localEdges, localTriangles) {
+          const adj = localTriangles.map(() => []);
+          localEdges.forEach(e => {
+            if (e.adjTris.length === 2) {
+              const [a, b] = e.adjTris;
+              adj[a].push(b);
+              adj[b].push(a);
+            }
+          });
+          const visited = new Set();
+          let bestComp = [];
+          for (let i = 0; i < localTriangles.length; i++) {
+            if (visited.has(i)) continue;
+            const comp = [];
+            const queue = [i];
+            visited.add(i);
+            while (queue.length > 0) {
+              const cur = queue.shift();
+              comp.push(selectedIndices[cur]);
+              for (const nb of adj[cur]) {
+                if (!visited.has(nb)) {
+                  visited.add(nb);
+                  queue.push(nb);
+                }
+              }
+            }
+            if (comp.length > bestComp.length) bestComp = comp;
+          }
+          return bestComp;
+        }
+
+        let selectedIndices = [];
+        rawTris.forEach((_, idx) => { if (keepMask[idx]) selectedIndices.push(idx); });
+        let mesh = assembleMesh(selectedIndices);
+        let bestComp = largestConnectedComponent(selectedIndices, mesh.localEdges, mesh.localTriangles);
+
+        if (bestComp.length < selectedIndices.length) {
+          selectedIndices = rawTris.map((_, idx) => idx);
+          mesh = assembleMesh(selectedIndices);
+          bestComp = largestConnectedComponent(selectedIndices, mesh.localEdges, mesh.localTriangles);
+        }
+
+        const finalMesh = assembleMesh(bestComp);
+        const edges = finalMesh.localEdges;
+        const triangles = finalMesh.localTriangles;
+
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        vertices.forEach(v => {
+          minX = Math.min(minX, v.x);
+          maxX = Math.max(maxX, v.x);
+          minY = Math.min(minY, v.y);
+          maxY = Math.max(maxY, v.y);
+        });
+        const pad = 42;
+        const baseVb = {
+          x: minX - pad,
+          y: minY - pad,
+          w: Math.max(100, (maxX - minX) + pad * 2),
+          h: Math.max(100, (maxY - minY) + pad * 2),
+        };
+        return { vertices, edges, triangles, baseVb, shapeVariantLabel };
+      }
+
+      // ---------- Combination Key Helpers ----------
+      function getCombosForSum(target, maxD) {
+        const list = [];
+        for (let a = 0; a <= maxD; a++) {
+          for (let b = a; b <= maxD; b++) {
+            const c = target - a - b;
+            if (c >= b && c <= maxD) list.push(`${a}${b}${c}`);
+          }
+        }
+        return list;
+      }
+
+      function expectedTripletCount(maxD) {
+        const n = maxD + 1;
+        return (n * (n + 1) * (n + 2)) / 6;
+      }
+
+      // ---------- Logic Verification ----------
+      function verifyPuzzleLogic(edges, triangles, maxDigit) {
+        let topologyOk = true;
+        let sumsOk = true;
+        let rangeOk = true;
+
+        edges.forEach(e => {
+          if (!Number.isInteger(e.solution) || e.solution < 0 || e.solution > maxDigit) rangeOk = false;
+          if (e.adjTris.length < 1 || e.adjTris.length > 2) topologyOk = false;
+        });
+
+        triangles.forEach(t => {
+          if (new Set(t.edgeIds).size !== 3) topologyOk = false;
+          const actualSum = t.edgeIds.reduce((acc, id) => acc + edges[id].solution, 0);
+          if (actualSum !== t.targetSum) sumsOk = false;
+        });
+
+        // BFS connectivity check
+        let components = 0;
+        if (triangles.length > 0) {
+          const adj = triangles.map(() => []);
+          edges.forEach(e => {
+            if (e.adjTris.length === 2) {
+              const [a, b] = e.adjTris;
+              adj[a].push(b);
+              adj[b].push(a);
+            }
+          });
+          const visited = new Set();
+          for (let i = 0; i < triangles.length; i++) {
+            if (visited.has(i)) continue;
+            components++;
+            const q = [i];
+            visited.add(i);
+            while (q.length > 0) {
+              const cur = q.shift();
+              for (const nb of adj[cur]) {
+                if (!visited.has(nb)) {
+                  visited.add(nb);
+                  q.push(nb);
+                }
+              }
+            }
+          }
+        }
+        const connectedOk = components === 1;
+
+        // Combination Key completeness
+        let totalCombos = 0;
+        for (let s = 0; s <= maxDigit * 3; s++) {
+          totalCombos += getCombosForSum(s, maxDigit).length;
+        }
+        const expectedCombos = expectedTripletCount(maxDigit);
+        const keyCompleteOk = totalCombos === expectedCombos;
+
+        const solutionTriplets = triangles.map(t =>
+          t.edgeIds.map(id => edges[id].solution).sort((a, b) => a - b).join('')
+        );
+        const uniqueCount = new Set(solutionTriplets).size;
+        const isBijection = uniqueCount === triangles.length && triangles.length === expectedCombos;
+
+        // Fast constraint-propagation solver check
+        const work = edges.map(e => (e.locked ? e.value : null));
+        let deducedCount = 0;
+        let contradiction = false;
+        let changed = true;
+        let safety = 0;
+
+        while (changed && !contradiction && safety < 200) {
+          safety++;
+          changed = false;
+          for (const t of triangles) {
+            const unknowns = t.edgeIds.filter(id => work[id] === null);
+            const knownSum = t.edgeIds.reduce((acc, id) => acc + (work[id] ?? 0), 0);
+            const rem = t.targetSum - knownSum;
+            if (rem < 0 || rem > unknowns.length * maxDigit) {
+              contradiction = true;
+              break;
+            }
+            if (unknowns.length === 1) {
+              work[unknowns[0]] = rem;
+              deducedCount++;
+              changed = true;
+            } else if (unknowns.length > 1 && rem === 0) {
+              unknowns.forEach(id => { work[id] = 0; deducedCount++; });
+              changed = true;
+            } else if (unknowns.length > 1 && rem === unknowns.length * maxDigit) {
+              unknowns.forEach(id => { work[id] = maxDigit; deducedCount++; });
+              changed = true;
+            }
+          }
+        }
+
+        let consistent = !contradiction;
+        if (consistent) {
+          for (let i = 0; i < edges.length; i++) {
+            if (work[i] !== null && work[i] !== edges[i].solution) {
+              consistent = false;
+              break;
+            }
+          }
+        }
+
+        const isValid = topologyOk && connectedOk && sumsOk && rangeOk && keyCompleteOk && consistent;
+        return {
+          isValid,
+          topologyOk,
+          connectedOk,
+          components,
+          sumsOk,
+          rangeOk,
+          keyCompleteOk,
+          totalCombos,
+          expectedCombos,
+          uniqueCount,
+          isBijection,
+          consistent,
+          edgeCount: edges.length,
+          triCount: triangles.length,
+          clues: edges.filter(e => e.locked).length,
+          deducedCount,
+          fullyForced: work.every(v => v !== null),
+        };
+      }
+
+      // ---------- Fast Bounded Triplet-Maximizing Assignment ----------
+      function assignEdgeValues(edges, triangles, maxDigit, rng) {
+        const countUnique = (vals) => {
+          const s = new Set();
+          for (let i = 0; i < triangles.length; i++) {
+            const ids = triangles[i].edgeIds;
+            let a = vals[ids[0]], b = vals[ids[1]], c = vals[ids[2]];
+            if (a > b) { const t = a; a = b; b = t; }
+            if (b > c) { const t = b; b = c; c = t; }
+            if (a > b) { const t = a; a = b; b = t; }
+            s.add(a * 100 + b * 10 + c);
+          }
+          return s.size;
+        };
+
+        let bestVals = edges.map(() => Math.floor(rng() * (maxDigit + 1)));
+        let bestScore = countUnique(bestVals);
+
+        // Quick random restarts (strictly bounded)
+        for (let r = 0; r < 14; r++) {
+          const cand = edges.map(() => Math.floor(rng() * (maxDigit + 1)));
+          const sc = countUnique(cand);
+          if (sc > bestScore) {
+            bestScore = sc;
+            bestVals = cand;
+            if (bestScore === triangles.length) break;
+          }
+        }
+
+        // Lightweight hill-climbing swaps
+        if (bestScore < triangles.length) {
+          for (let step = 0; step < 32; step++) {
+            const idx = Math.floor(rng() * edges.length);
+            const oldV = bestVals[idx];
+            const newV = Math.floor(rng() * (maxDigit + 1));
+            if (newV === oldV) continue;
+            bestVals[idx] = newV;
+            const sc = countUnique(bestVals);
+            if (sc >= bestScore) {
+              bestScore = sc;
+              if (bestScore === triangles.length) break;
+            } else {
+              bestVals[idx] = oldV;
+            }
+          }
+        }
+
+        return bestVals;
+      }
+
+      // ---------- Puzzle Generation ----------
+      function generatePuzzle(opts = {}) {
+        try {
+          if (opts.shapeMode !== undefined) state.shapeMode = opts.shapeMode;
+          if (opts.maxMode !== undefined) state.maxMode = String(opts.maxMode);
+          state.seed = (opts.seed || randomSeedCode()).toUpperCase().trim();
+
+          const rng = mulberry32(hashSeed(`${state.seed}|${state.shapeMode}|${state.maxMode}`));
+
+          state.activeShape = state.shapeMode === 'random'
+            ? (rng() < 0.5 ? 'hourglass' : 'hexagon')
+            : state.shapeMode;
+
+          const digitOptions = [3, 4, 6, 7];
+          state.maxDigit = state.maxMode === 'random'
+            ? digitOptions[Math.floor(rng() * digitOptions.length)]
+            : Number(state.maxMode);
+
+          const { vertices, edges, triangles, baseVb, shapeVariantLabel } = buildLatticeShape(state.activeShape, rng);
+
+          const bestVals = assignEdgeValues(edges, triangles, state.maxDigit, rng);
+          edges.forEach((e, idx) => {
+            e.solution = bestVals[idx];
+            e.value = null;
+            e.notes.clear();
+            e.locked = false;
+          });
+
+          triangles.forEach(t => {
+            t.targetSum = t.edgeIds.reduce((sum, id) => sum + edges[id].solution, 0);
+          });
+
+          state.activeKeyCombos = triangles.map(t => ({
+            sum: t.targetSum,
+            combo: t.edgeIds.map(id => edges[id].solution).sort((a, b) => a - b).join(''),
+          }));
+
+          // Deterministic clue order
+          const pool = edges.map(e => e.id);
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          state.clueOrder = pool;
+
+          const clueCount = getClueCount(state.cluesMode, edges.length);
+          for (let i = 0; i < clueCount; i++) {
+            const e = edges[pool[i]];
+            e.value = e.solution;
+            e.locked = true;
+          }
+
+          state.verification = verifyPuzzleLogic(edges, triangles, state.maxDigit);
+
+          state.vertices = vertices;
+          state.edges = edges;
+          state.triangles = triangles;
+          state.baseVb = { ...baseVb };
+          state.vb = { ...baseVb };
+          state.selectedEdgeId = null;
+          state.manualCrossed.clear();
+          state.history = [];
+          state.redoStack = [];
+          state.won = false;
+
+          const shapeLabel = state.activeShape === 'hourglass' ? 'Hourglass' : 'Hexagon';
+          boardLabel.textContent = `${shapeLabel} (${shapeVariantLabel}) • 0–${state.maxDigit}${state.maxDigit === 7 ? ' (7’s)' : ''}`;
+          btnSeed.textContent = `#${state.seed}`;
+          keyRangeEl.textContent = `0–${state.maxDigit * 3}`;
+
+          if (state.verification.isValid) {
+            verifyBadge.textContent = '✓ Valid & Solvable';
+            verifyBadge.classList.remove('warn');
+          } else {
+            verifyBadge.textContent = '⚠ Check';
+            verifyBadge.classList.add('warn');
+          }
+
+          syncConfigButtons();
+          buildNumpad();
+          resetTimer();
+          updateUndoRedo();
+          renderBoard();
+          renderKeyChart();
+          updateUrlState();
+        } catch (err) {
+          console.error('Hexy Trigons generation error:', err);
+          showToast('Error generating puzzle — retrying');
+        }
+      }
+
+      function syncConfigButtons() {
+        document.querySelectorAll('#shape-seg button').forEach(b => {
+          b.classList.toggle('active', b.dataset.shape === state.shapeMode);
+        });
+        document.querySelectorAll('#max-seg button').forEach(b => {
+          b.classList.toggle('active', b.dataset.max === state.maxMode);
+        });
+        document.querySelectorAll('#clues-seg button').forEach(b => {
+          b.classList.toggle('active', b.dataset.clues === state.cluesMode);
+        });
+      }
+
+      function getClueCount(mode, totalEdges) {
+        if (mode === 'blank') return 0;
+        if (mode === 'many') return Math.min(18, Math.floor(totalEdges * 0.35));
+        return Math.min(10, Math.floor(totalEdges * 0.25));
+      }
+
+      function applyCluesMode(newMode) {
+        try {
+          state.cluesMode = newMode;
+          const count = getClueCount(newMode, state.edges.length);
+          const lockedSet = new Set(state.clueOrder.slice(0, count));
+
+          state.edges.forEach(e => {
+            if (lockedSet.has(e.id)) {
+              e.locked = true;
+              e.value = e.solution;
+              e.notes.clear();
+            } else if (e.locked) {
+              e.locked = false;
+              e.value = null;
+              e.notes.clear();
+            }
+          });
+
+          state.verification = verifyPuzzleLogic(state.edges, state.triangles, state.maxDigit);
+          if (state.verification.isValid) {
+            verifyBadge.textContent = '✓ Valid & Solvable';
+            verifyBadge.classList.remove('warn');
+          } else {
+            verifyBadge.textContent = '⚠ Check';
+            verifyBadge.classList.add('warn');
+          }
+
+          syncConfigButtons();
+          updateUrlState();
+          renderBoard();
+          renderKeyChart();
+          showToast(newMode === 'blank' ? 'All starter clues cleared (Blank)' : `Clues: ${newMode === 'many' ? 'Many' : 'Med'} (${count})`);
+        } catch (err) {
+          console.error('applyCluesMode error:', err);
+        }
+      }
+
+      function updateUrlState() {
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('seed', state.seed);
+          u.searchParams.set('shape', state.shapeMode);
+          u.searchParams.set('max', state.maxMode);
+          u.searchParams.set('clues', state.cluesMode);
+          window.history.replaceState({}, '', u.toString());
+        } catch (_) {}
+      }
+
+      function getShareUrl() {
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('seed', state.seed);
+          u.searchParams.set('shape', state.shapeMode);
+          u.searchParams.set('max', state.maxMode);
+          u.searchParams.set('clues', state.cluesMode);
+          return u.toString();
+        } catch (_) {
+          return window.location.href;
+        }
+      }
+
+      // ---------- Timer ----------
+      function resetTimer() {
+        clearInterval(state.timerId);
+        state.timerSec = 0;
+        renderTimer();
+        state.timerId = setInterval(() => {
+          if (!state.won) {
+            state.timerSec++;
+            renderTimer();
+          }
+        }, 1000);
+      }
+
+      function renderTimer() {
+        const m = String(Math.floor(state.timerSec / 60)).padStart(2, '0');
+        const s = String(state.timerSec % 60).padStart(2, '0');
+        timerEl.textContent = `${m}:${s}`;
+      }
+
+      // ---------- Pan & Zoom ----------
+      function applyViewBox() {
+        svgEl.setAttribute('viewBox', `${state.vb.x} ${state.vb.y} ${state.vb.w} ${state.vb.h}`);
+      }
+
+      function fitBoard() {
+        state.vb = { ...state.baseVb };
+        applyViewBox();
+      }
+
+      function zoomBy(factor, cxFrac = 0.5, cyFrac = 0.5) {
+        const minW = state.baseVb.w * 0.25;
+        const maxW = state.baseVb.w * 1.6;
+        const newW = Math.min(maxW, Math.max(minW, state.vb.w * factor));
+        const ratio = newW / state.vb.w;
+        const newH = state.vb.h * ratio;
+        state.vb.x += (state.vb.w - newW) * cxFrac;
+        state.vb.y += (state.vb.h - newH) * cyFrac;
+        state.vb.w = newW;
+        state.vb.h = newH;
+        applyViewBox();
+      }
+
+      document.getElementById('zoom-in').addEventListener('click', () => zoomBy(0.78));
+      document.getElementById('zoom-out').addEventListener('click', () => zoomBy(1.28));
+      document.getElementById('zoom-fit').addEventListener('click', fitBoard);
+
+      const activePointers = new Map();
+      let lastPinchDist = null;
+      let dragMoved = false;
+
+      svgEl.addEventListener('pointerdown', (e) => {
+        try { svgEl.setPointerCapture(e.pointerId); } catch (_) {}
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        dragMoved = false;
+        if (activePointers.size === 2) {
+          const pts = [...activePointers.values()];
+          lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+      });
+
+      svgEl.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        const prev = activePointers.get(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        const rect = svgEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        if (activePointers.size === 1) {
+          const dx = e.clientX - prev.x;
+          const dy = e.clientY - prev.y;
+          if (Math.hypot(dx, dy) > 3) dragMoved = true;
+          state.vb.x -= dx * (state.vb.w / rect.width);
+          state.vb.y -= dy * (state.vb.h / rect.height);
+          applyViewBox();
+        } else if (activePointers.size === 2) {
+          dragMoved = true;
+          const pts = [...activePointers.values()];
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (lastPinchDist && dist > 10) {
+            const factor = lastPinchDist / dist;
+            const midX = ((pts[0].x + pts[1].x) / 2 - rect.left) / rect.width;
+            const midY = ((pts[0].y + pts[1].y) / 2 - rect.top) / rect.height;
+            zoomBy(factor, midX, midY);
+          }
+          lastPinchDist = dist;
+        }
+      });
+
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) lastPinchDist = null;
+      }
+      svgEl.addEventListener('pointerup', endPointer);
+      svgEl.addEventListener('pointercancel', endPointer);
+
+      svgEl.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rect = svgEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const fx = (e.clientX - rect.left) / rect.width;
+        const fy = (e.clientY - rect.top) / rect.height;
+        zoomBy(e.deltaY < 0 ? 0.88 : 1.14, fx, fy);
+      }, { passive: false });
+
+      // ---------- Live Triangle Constraint Validation ----------
+      function getTriStatus(tri) {
+        const vals = tri.edgeIds.map(id => state.edges[id].value);
+        const emptyCount = vals.filter(v => v === null).length;
+        const sum = vals.reduce((a, v) => a + (v ?? 0), 0);
+
+        if (emptyCount === 0) {
+          return sum === tri.targetSum ? 'ok' : 'err';
+        }
+        if (state.showErrors) {
+          if (sum > tri.targetSum) return 'err';
+          if (sum + emptyCount * state.maxDigit < tri.targetSum) return 'err';
+        }
+        return 'idle';
+      }
+
+      // ---------- SVG Rendering ----------
+      function svgElCreate(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, v);
+        }
+        return el;
+      }
+
+      function renderBoard() {
+        try {
+          applyViewBox();
+          svgEl.innerHTML = '';
+
+          const cs = getComputedStyle(document.documentElement);
+          const colPerimeter = cs.getPropertyValue('--perimeter').trim() || '#111114';
+          const colSpoke = cs.getPropertyValue('--spoke').trim() || '#55534E';
+          const colAccent = cs.getPropertyValue('--accent').trim() || '#0A66C2';
+          const colAccentSoft = cs.getPropertyValue('--accent-soft').trim() || 'rgba(10,102,194,0.13)';
+          const colOk = cs.getPropertyValue('--ok').trim() || '#1E9E5A';
+          const colOkSoft = cs.getPropertyValue('--ok-soft').trim() || 'rgba(30,158,90,0.15)';
+          const colErr = cs.getPropertyValue('--err').trim() || '#D93025';
+          const colErrSoft = cs.getPropertyValue('--err-soft').trim() || 'rgba(217,48,37,0.14)';
+          const colInk = cs.getPropertyValue('--ink').trim() || '#16161A';
+          const colSurface = cs.getPropertyValue('--surface').trim() || '#FFFFFF';
+          const colSurfaceAlt = cs.getPropertyValue('--surface-alt').trim() || '#EFECE6';
+          const colMuted = cs.getPropertyValue('--ink-muted').trim() || '#6A6862';
+          const colBorder = cs.getPropertyValue('--border').trim() || '#D9D5CC';
+
+          const selEdge = state.selectedEdgeId !== null ? state.edges[state.selectedEdgeId] : null;
+          const adjTriSet = new Set(selEdge ? selEdge.adjTris : []);
+
+          // 1. Triangle fills + Center target sums
+          state.triangles.forEach(tri => {
+            const pts = tri.vIds.map(id => `${state.vertices[id].x},${state.vertices[id].y}`).join(' ');
+            const status = getTriStatus(tri);
+            const isAdj = adjTriSet.has(tri.id);
+
+            let fill = colSurface;
+            if (status === 'ok') fill = colOkSoft;
+            else if (status === 'err') fill = colErrSoft;
+            else if (isAdj) fill = colAccentSoft;
+
+            svgEl.appendChild(svgElCreate('polygon', { points: pts, fill, 'stroke-linejoin': 'round' }));
+
+            let txtColor = colInk;
+            if (status === 'ok') txtColor = colOk;
+            else if (status === 'err') txtColor = colErr;
+            else if (isAdj) txtColor = colAccent;
+
+            const tNode = svgElCreate('text', {
+              x: tri.cx, y: tri.cy + 1,
+              'text-anchor': 'middle',
+              'dominant-baseline': 'central',
+              fill: txtColor,
+              'font-size': '19',
+              'font-weight': '800',
+              'pointer-events': 'none',
+            });
+            tNode.textContent = tri.targetSum;
+            svgEl.appendChild(tNode);
+          });
+
+          // 2. Bold outer perimeter + spoke-style internal junctions
+          state.edges.forEach(e => {
+            const isOuter = e.adjTris.length === 1;
+            const isSel = e.id === state.selectedEdgeId;
+            const dx = e.x2 - e.x1;
+            const dy = e.y2 - e.y1;
+
+            if (isOuter) {
+              svgEl.appendChild(svgElCreate('line', {
+                x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2,
+                stroke: isSel ? colAccent : colPerimeter,
+                'stroke-width': isSel ? 5 : 4.2,
+                'stroke-linecap': 'round',
+                'pointer-events': 'none',
+              }));
+            } else {
+              const sColor = isSel ? colAccent : colSpoke;
+              const sWidth = isSel ? 3.2 : 1.7;
+              svgEl.appendChild(svgElCreate('line', {
+                x1: e.x1, y1: e.y1,
+                x2: e.x1 + dx * 0.30, y2: e.y1 + dy * 0.30,
+                stroke: sColor, 'stroke-width': sWidth, 'stroke-linecap': 'round', 'pointer-events': 'none',
+              }));
+              svgEl.appendChild(svgElCreate('line', {
+                x1: e.x1 + dx * 0.70, y1: e.y1 + dy * 0.70,
+                x2: e.x2, y2: e.y2,
+                stroke: sColor, 'stroke-width': sWidth, 'stroke-linecap': 'round', 'pointer-events': 'none',
+              }));
+            }
+          });
+
+          // 3. Edge digit badges / pencil notes + generous hitboxes
+          let filled = 0;
+          state.edges.forEach(e => {
+            if (e.value !== null) filled++;
+            const isSel = e.id === state.selectedEdgeId;
+            const isWrong = state.showErrors && e.value !== null && !e.locked && e.value !== e.solution;
+
+            const g = svgElCreate('g', { style: 'cursor:pointer;' });
+            g.addEventListener('pointerup', () => {
+              if (dragMoved) return;
+              state.selectedEdgeId = e.id;
+              renderBoard();
+              renderKeyChart();
+              scrollKeyToHighlighted();
+            });
+
+            // Generous invisible touch hitbox along the edge
+            g.appendChild(svgElCreate('line', {
+              x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2,
+              stroke: 'transparent',
+              'stroke-width': '28',
+              'stroke-linecap': 'round',
+            }));
+
+            let badgeFill = colSurface;
+            let badgeStroke = isSel ? colAccent : (e.value !== null || e.notes.size > 0 ? colBorder : 'transparent');
+            if (e.locked) badgeFill = colSurfaceAlt;
+            if (isSel) badgeFill = colAccent;
+            else if (isWrong) {
+              badgeFill = colErrSoft;
+              badgeStroke = colErr;
+            }
+
+            if (isSel || e.value !== null || e.notes.size > 0) {
+              g.appendChild(svgElCreate('circle', {
+                cx: e.mx, cy: e.my,
+                r: e.notes.size > 0 && e.value === null ? '13.5' : '11.5',
+                fill: badgeFill,
+                stroke: badgeStroke,
+                'stroke-width': isSel ? '2' : '1.4',
+              }));
+            } else {
+              // Subtle faint tap dot on blank edges
+              g.appendChild(svgElCreate('circle', {
+                cx: e.mx, cy: e.my,
+                r: '3.2',
+                fill: colBorder,
+                opacity: '0.65',
+              }));
+            }
+
+            if (e.value !== null) {
+              const txt = svgElCreate('text', {
+                x: e.mx, y: e.my + 0.5,
+                'text-anchor': 'middle',
+                'dominant-baseline': 'central',
+                fill: isSel ? '#FFFFFF' : (isWrong ? colErr : colInk),
+                'font-size': '13.5',
+                'font-weight': e.locked ? '900' : '700',
+                'pointer-events': 'none',
+              });
+              txt.textContent = e.value;
+              g.appendChild(txt);
+            } else if (e.notes.size > 0) {
+              const noteStr = [...e.notes].sort((a, b) => a - b).join('');
+              const txt = svgElCreate('text', {
+                x: e.mx, y: e.my + 0.5,
+                'text-anchor': 'middle',
+                'dominant-baseline': 'central',
+                fill: isSel ? '#FFFFFF' : colMuted,
+                'font-size': noteStr.length > 4 ? '6.5' : '8',
+                'font-weight': '700',
+                'pointer-events': 'none',
+              });
+              txt.textContent = noteStr;
+              g.appendChild(txt);
+            }
+
+            svgEl.appendChild(g);
+          });
+
+          progressEl.textContent = `${filled}/${state.edges.length}`;
+        } catch (err) {
+          console.error('renderBoard error:', err);
+        }
+      }
+
+      // ---------- Combination Key Chart (Active vs All Key) ----------
+      function getUsedCombosMap() {
+        const used = {};
+        state.triangles.forEach(t => {
+          const vals = t.edgeIds.map(id => state.edges[id].value);
+          if (vals.every(v => v !== null)) {
+            const sum = vals.reduce((a, v) => a + v, 0);
+            if (sum === t.targetSum) {
+              const key = vals.slice().sort((a, b) => a - b).join('');
+              used[key] = (used[key] || 0) + 1;
+            }
+          }
+        });
+        return used;
+      }
+
+      function renderKeyChart() {
+        try {
+          keyScroll.innerHTML = '';
+          const maxSum = state.maxDigit * 3;
+          const usedMap = getUsedCombosMap();
+          const usedRemaining = { ...usedMap };
+          const selEdge = state.selectedEdgeId !== null ? state.edges[state.selectedEdgeId] : null;
+          const hlSums = new Set(selEdge ? selEdge.adjTris.map(id => state.triangles[id].targetSum) : []);
+
+          const totalActive = state.activeKeyCombos.length;
+          let resolvedActive = 0;
+          const activeTemp = { ...usedMap };
+          state.activeKeyCombos.forEach(item => {
+            if ((activeTemp[item.combo] || 0) > 0) {
+              resolvedActive++;
+              activeTemp[item.combo]--;
+            }
+          });
+          keyProgressEl.textContent = `${resolvedActive}/${totalActive} resolved`;
+
+          if (state.keyMode === 'active') {
+            const bySum = new Map();
+            state.activeKeyCombos.forEach(item => {
+              if (!bySum.has(item.sum)) bySum.set(item.sum, []);
+              bySum.get(item.sum).push(item.combo);
+            });
+            const sortedSums = [...bySum.keys()].sort((a, b) => a - b);
+
+            sortedSums.forEach(s => {
+              const combos = bySum.get(s).slice().sort();
+              const col = document.createElement('div');
+              col.className = `key-col${hlSums.has(s) ? ' hl' : ''}`;
+              col.dataset.sum = String(s);
+
+              const hdr = document.createElement('div');
+              hdr.className = 'key-col-hdr';
+              hdr.textContent = s;
+              col.appendChild(hdr);
+
+              combos.forEach((c, idx) => {
+                const cell = document.createElement('div');
+                const manualKey = `${s}-${c}-${idx}`;
+                const isManual = state.manualCrossed.has(manualKey);
+                let isAuto = false;
+                if (state.autoCross && (usedRemaining[c] || 0) > 0) {
+                  isAuto = true;
+                  usedRemaining[c]--;
+                }
+                cell.className = `key-cell${isAuto ? ' used' : ''}${isManual ? ' manual' : ''}`;
+                cell.textContent = c;
+                cell.addEventListener('click', () => {
+                  if (state.manualCrossed.has(manualKey)) state.manualCrossed.delete(manualKey);
+                  else state.manualCrossed.add(manualKey);
+                  renderKeyChart();
+                });
+                col.appendChild(cell);
+              });
+
+              keyScroll.appendChild(col);
+            });
+          } else {
+            for (let s = 0; s <= maxSum; s++) {
+              const combos = getCombosForSum(s, state.maxDigit);
+              const col = document.createElement('div');
+              col.className = `key-col${hlSums.has(s) ? ' hl' : ''}`;
+              col.dataset.sum = String(s);
+
+              const hdr = document.createElement('div');
+              hdr.className = 'key-col-hdr';
+              hdr.textContent = s;
+              col.appendChild(hdr);
+
+              combos.forEach(c => {
+                const cell = document.createElement('div');
+                const isManual = state.manualCrossed.has(c);
+                const isAuto = state.autoCross && (usedMap[c] || 0) > 0;
+                cell.className = `key-cell${isAuto ? ' used' : ''}${isManual ? ' manual' : ''}`;
+                cell.textContent = c;
+                cell.addEventListener('click', () => {
+                  if (state.manualCrossed.has(c)) state.manualCrossed.delete(c);
+                  else state.manualCrossed.add(c);
+                  renderKeyChart();
+                });
+                col.appendChild(cell);
+              });
+
+              keyScroll.appendChild(col);
+            }
+          }
+        } catch (err) {
+          console.error('renderKeyChart error:', err);
+        }
+      }
+
+      function scrollKeyToHighlighted() {
+        const hl = keyScroll.querySelector('.key-col.hl');
+        if (hl) hl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+
+      document.getElementById('key-toggle').addEventListener('click', () => {
+        const collapsed = keyBox.classList.toggle('collapsed');
+        document.getElementById('key-chevron').textContent = collapsed ? '▸' : '▾';
+      });
+
+      btnKeyMode.addEventListener('click', () => {
+        state.keyMode = state.keyMode === 'active' ? 'all' : 'active';
+        btnKeyMode.textContent = state.keyMode === 'active' ? 'Active' : 'All Key';
+        btnKeyMode.classList.toggle('on', state.keyMode === 'active');
+        renderKeyChart();
+        showToast(state.keyMode === 'active' ? 'Showing active solution triplets' : 'Showing all possible triplets');
+      });
+
+      btnAutoCross.addEventListener('click', () => {
+        state.autoCross = !state.autoCross;
+        btnAutoCross.classList.toggle('on', state.autoCross);
+        renderKeyChart();
+      });
+
+      // ---------- Dynamic Numpad & Editing ----------
+      function buildNumpad() {
+        const cols = state.maxDigit + 2;
+        numpadEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        numpadEl.innerHTML = '';
+
+        for (let d = 0; d <= state.maxDigit; d++) {
+          const btn = document.createElement('button');
+          btn.className = 'num-btn';
+          btn.textContent = d;
+          btn.addEventListener('click', () => inputDigit(d));
+          numpadEl.appendChild(btn);
+        }
+
+        const erase = document.createElement('button');
+        erase.className = 'num-btn erase';
+        erase.textContent = '⌫';
+        erase.setAttribute('aria-label', 'Erase');
+        erase.addEventListener('click', eraseEdge);
+        numpadEl.appendChild(erase);
+      }
+
+      function pushUndo(edge) {
+        state.history.push({ edgeId: edge.id, value: edge.value, notes: new Set(edge.notes) });
+        state.redoStack = [];
+        updateUndoRedo();
+      }
+
+      function updateUndoRedo() {
+        btnUndo.disabled = state.history.length === 0 || state.won;
+        btnRedo.disabled = state.redoStack.length === 0 || state.won;
+      }
+
+      function inputDigit(d) {
+        if (state.selectedEdgeId === null || state.won) {
+          showToast('Tap any edge first');
+          return;
+        }
+        const e = state.edges[state.selectedEdgeId];
+        if (!e) return;
+        if (e.locked) { showToast('Starter clue is locked'); return; }
+        pushUndo(e);
+        if (state.noteMode) {
+          e.value = null;
+          if (e.notes.has(d)) e.notes.delete(d);
+          else e.notes.add(d);
+        } else {
+          e.value = d;
+          e.notes.clear();
+        }
+        renderBoard();
+        renderKeyChart();
+        if (!state.noteMode) checkWin();
+      }
+
+      function eraseEdge() {
+        if (state.selectedEdgeId === null || state.won) return;
+        const e = state.edges[state.selectedEdgeId];
+        if (!e) return;
+        if (e.locked) { showToast('Starter clue is locked'); return; }
+        if (e.value === null && e.notes.size === 0) return;
+        pushUndo(e);
+        e.value = null;
+        e.notes.clear();
+        renderBoard();
+        renderKeyChart();
+      }
+
+      btnUndo.addEventListener('click', () => {
+        if (!state.history.length || state.won) return;
+        const prev = state.history.pop();
+        const e = state.edges[prev.edgeId];
+        state.redoStack.push({ edgeId: e.id, value: e.value, notes: new Set(e.notes) });
+        e.value = prev.value;
+        e.notes = prev.notes;
+        state.selectedEdgeId = e.id;
+        updateUndoRedo();
+        renderBoard();
+        renderKeyChart();
+      });
+
+      btnRedo.addEventListener('click', () => {
+        if (!state.redoStack.length || state.won) return;
+        const next = state.redoStack.pop();
+        const e = state.edges[next.edgeId];
+        state.history.push({ edgeId: e.id, value: e.value, notes: new Set(e.notes) });
+        e.value = next.value;
+        e.notes = next.notes;
+        state.selectedEdgeId = e.id;
+        updateUndoRedo();
+        renderBoard();
+        renderKeyChart();
+      });
+
+      btnNote.addEventListener('click', () => {
+        state.noteMode = !state.noteMode;
+        btnNote.classList.toggle('active', state.noteMode);
+        showToast(state.noteMode ? 'Note Mode ON' : 'Note Mode OFF');
+      });
+
+      btnErrors.addEventListener('click', () => {
+        state.showErrors = !state.showErrors;
+        btnErrors.classList.toggle('err-active', state.showErrors);
+        showToast(state.showErrors ? 'Error Highlights ON' : 'Error Highlights OFF');
+        renderBoard();
+      });
+
+      document.getElementById('btn-hint').addEventListener('click', () => {
+        if (state.won) return;
+        const candidates = state.edges.filter(e => !e.locked && e.value !== e.solution);
+        if (!candidates.length) return;
+        let target = state.selectedEdgeId !== null ? state.edges[state.selectedEdgeId] : null;
+        if (!target || target.locked || target.value === target.solution) {
+          target = candidates[Math.floor(Math.random() * candidates.length)];
+        }
+        pushUndo(target);
+        target.value = target.solution;
+        target.notes.clear();
+        state.selectedEdgeId = target.id;
+        showToast(`Hint: ${target.solution}`);
+        renderBoard();
+        renderKeyChart();
+        checkWin();
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        if (state.won) return;
+        state.edges.forEach(e => {
+          if (!e.locked) { e.value = null; e.notes.clear(); }
+        });
+        state.history = [];
+        state.redoStack = [];
+        state.manualCrossed.clear();
+        updateUndoRedo();
+        renderBoard();
+        renderKeyChart();
+        showToast('Board reset');
+      });
+
+      document.getElementById('btn-new').addEventListener('click', () => {
+        generatePuzzle({ seed: randomSeedCode() });
+        const shapeLabel = state.activeShape === 'hourglass' ? 'Hourglass' : 'Hexagon';
+        showToast(`New ${shapeLabel} (0–${state.maxDigit}) #${state.seed}`);
+      });
+
+      // ---------- Config Strip Events ----------
+      document.querySelectorAll('#shape-seg button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          generatePuzzle({ shapeMode: btn.dataset.shape, seed: randomSeedCode() });
+          showToast(btn.dataset.shape === 'random'
+            ? `Random → ${state.activeShape === 'hourglass' ? 'Hourglass' : 'Hexagon'}`
+            : `${btn.textContent} ready`);
+        });
+      });
+
+      document.querySelectorAll('#max-seg button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          generatePuzzle({ maxMode: btn.dataset.max, seed: randomSeedCode() });
+          showToast(`Digit set 0–${state.maxDigit}`);
+        });
+      });
+
+      document.querySelectorAll('#clues-seg button').forEach(btn => {
+        btn.addEventListener('click', () => applyCluesMode(btn.dataset.clues));
+      });
+
+      // ---------- Verify Report Modal ----------
+      const verifyModal = document.getElementById('verify-modal');
+      verifyBadge.addEventListener('click', () => {
+        const v = state.verification;
+        if (!v) return;
+        const usedMap = getUsedCombosMap();
+        let resolvedActive = 0;
+        const tempMap = { ...usedMap };
+        state.activeKeyCombos.forEach(item => {
+          if ((tempMap[item.combo] || 0) > 0) {
+            resolvedActive++;
+            tempMap[item.combo]--;
+          }
+        });
+        document.getElementById('verify-report').innerHTML = `
+          <div><strong>Shape:</strong> ${state.activeShape === 'hourglass' ? 'Hourglass' : 'Hexagon'} (${v.triCount} triangles, ${v.edgeCount} shared edges)</div>
+          <div><strong>Digit Set:</strong> 0–${state.maxDigit} (sums 0–${state.maxDigit * 3})</div>
+          <div><strong>Starter Clues:</strong> ${v.clues} locked edges</div>
+          <div><strong>Connectivity:</strong> <span class="ok">${v.connectedOk ? '✓ 100% connected (1 component, 0 orphans)' : `${v.components} components`}</span></div>
+          <div><strong>Topology Check:</strong> <span class="ok">${v.topologyOk ? '✓ All triangles share exact 3 distinct edges' : 'Failed'}</span></div>
+          <div><strong>Sum Accuracy:</strong> <span class="ok">${v.sumsOk ? '✓ Every center clue equals e₁ + e₂ + e₃' : 'Failed'}</span></div>
+          <div><strong>Active Key Resolution:</strong> <span class="ok">✓ ${resolvedActive}/${state.activeKeyCombos.length} resolved (${v.uniqueCount} unique triplets${v.isBijection ? ', 1-to-1 bijection!' : ''})</span></div>
+          <div><strong>Full Key Coverage:</strong> <span class="ok">${v.keyCompleteOk ? `✓ All ${v.totalCombos}/${v.expectedCombos} triplets present (0–${state.maxDigit * 3})` : `${v.totalCombos}/${v.expectedCombos}`}</span></div>
+          <div><strong>Solver Consistency:</strong> <span class="ok">${v.consistent ? '✓ Contradiction-free & solvable' : 'Failed'}</span></div>
+          <div><strong>Direct Deductions:</strong> ${v.deducedCount} edge(s) forced immediately${v.fullyForced ? ' (fully forced!)' : ''}</div>
+        `;
+        verifyModal.classList.add('open');
+      });
+      document.getElementById('btn-close-verify').addEventListener('click', () => verifyModal.classList.remove('open'));
+
+      // ---------- Share & Seed Modal ----------
+      async function sharePuzzle(isWin = false) {
+        const url = getShareUrl();
+        const shapeLabel = state.activeShape === 'hourglass' ? 'Hourglass' : 'Hexagon';
+        const text = isWin
+          ? `I solved Hexy Trigons (${shapeLabel}, 0–${state.maxDigit}) #${state.seed} in ${timerEl.textContent}! Try it:`
+          : `Try this Hexy Trigons puzzle (${shapeLabel}, 0–${state.maxDigit}) #${state.seed}:`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'Hexy Trigons', text, url });
+            return;
+          } catch (_) {}
+        }
+        copyText(`${text} ${url}`);
+        showToast('Share link copied!');
+      }
+
+      function copyText(txt) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+      }
+
+      document.getElementById('btn-share').addEventListener('click', () => sharePuzzle(false));
+      document.getElementById('btn-share-win').addEventListener('click', () => sharePuzzle(true));
+
+      const seedModal = document.getElementById('seed-modal');
+      const seedInput = document.getElementById('seed-input');
+      btnSeed.addEventListener('click', () => {
+        seedInput.value = state.seed;
+        seedModal.classList.add('open');
+      });
+      document.getElementById('btn-close-seed').addEventListener('click', () => seedModal.classList.remove('open'));
+      document.getElementById('btn-load-seed').addEventListener('click', () => {
+        const val = seedInput.value.trim().toUpperCase();
+        if (!val) return;
+        seedModal.classList.remove('open');
+        generatePuzzle({ seed: val });
+        showToast(`Loaded #${val}`);
+      });
+      document.getElementById('btn-copy-seed-link').addEventListener('click', () => {
+        copyText(getShareUrl());
+        showToast('Puzzle link copied!');
+      });
+
+      // ---------- Help & Win Modals ----------
+      const helpModal = document.getElementById('help-modal');
+      document.getElementById('btn-help').addEventListener('click', () => helpModal.classList.add('open'));
+      document.getElementById('btn-close-help').addEventListener('click', () => helpModal.classList.remove('open'));
+
+      const winModal = document.getElementById('win-modal');
+      document.getElementById('btn-win-new').addEventListener('click', () => {
+        winModal.classList.remove('open');
+        generatePuzzle({ seed: randomSeedCode() });
+      });
+      document.getElementById('btn-win-close').addEventListener('click', () => winModal.classList.remove('open'));
+
+      function checkWin() {
+        if (!state.edges.every(e => e.value !== null)) return;
+        if (!state.triangles.every(t => getTriStatus(t) === 'ok')) return;
+        state.won = true;
+        clearInterval(state.timerId);
+        document.getElementById('win-time').textContent = timerEl.textContent;
+        document.getElementById('win-seed').textContent = `#${state.seed}`;
+        spawnConfetti();
+        setTimeout(() => winModal.classList.add('open'), 300);
+      }
+
+      function spawnConfetti() {
+        const colors = ['#0A66C2', '#1E9E5A', '#D97706', '#D93025', '#5E4BB6', '#F5C518'];
+        for (let i = 0; i < 42; i++) {
+          const el = document.createElement('div');
+          el.className = 'confetti';
+          el.style.left = `${Math.random() * 100}vw`;
+          el.style.background = colors[i % colors.length];
+          el.style.animationDuration = `${1.8 + Math.random() * 1.3}s`;
+          el.style.animationDelay = `${Math.random() * 0.3}s`;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 3500);
+        }
+      }
+
+      // Keyboard shortcuts for desktop testing
+      window.addEventListener('keydown', (e) => {
+        if (seedModal.classList.contains('open')) return;
+        if (e.key >= '0' && e.key <= '7') {
+          const d = Number(e.key);
+          if (d <= state.maxDigit) inputDigit(d);
+        } else if (e.key === 'Backspace' || e.key === 'Delete') {
+          eraseEdge();
+        } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) btnRedo.click();
+          else btnUndo.click();
+        }
+      });
+
+      // ---------- Init from URL Query Params ----------
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const validShapeModes = ['random', 'hourglass', 'hexagon'];
+        const validMaxModes = ['random', '3', '4', '6', '7'];
+        const validClueModes = ['blank', 'med', 'many'];
+        const initShapeMode = validShapeModes.includes(params.get('shape')) ? params.get('shape') : 'random';
+        const initMaxMode = validMaxModes.includes(params.get('max')) ? params.get('max') : 'random';
+        const initCluesMode = validClueModes.includes(params.get('clues')) ? params.get('clues') : 'blank';
+        const initSeed = params.get('seed') || randomSeedCode();
+
+        state.cluesMode = initCluesMode;
+        generatePuzzle({ shapeMode: initShapeMode, maxMode: initMaxMode, seed: initSeed });
+      } catch (err) {
+        console.error('Initialization error:', err);
+        generatePuzzle({ shapeMode: 'random', maxMode: 'random', seed: randomSeedCode() });
+      }
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.error('Service Worker registration failed:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

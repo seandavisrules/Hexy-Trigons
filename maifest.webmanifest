@@ -1,0 +1,19 @@
+{
+  "name": "Hexy Trigons",
+  "short_name": "Hexy Trigons",
+  "description": "A hexagonal and hourglass triangle-sum logic puzzle game.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F5F0",
+  "theme_color": "#0A66C2",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
